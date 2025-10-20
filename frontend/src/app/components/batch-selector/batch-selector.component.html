@@ -1,0 +1,12 @@
+<div class="batch-selector-container">
+  <label for="batch-select" class="batch-selector-label">📦 Selecciona un lote:</label>
+  <select
+    id="batch-select"
+    [value]="selectedBatch ?? 'Seleccione lote'"
+    (change)="onSelectEvent($event)"
+    class="batch-selector-select"
+  >
+    <option value="">-- Selecciona un lote --</option>
+    <option *ngFor="let b of batches" [value]="b">{{ b }}</option>
+  </select>
+</div>

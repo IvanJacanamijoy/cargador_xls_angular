@@ -1,0 +1,63 @@
+version: '3.9'
+
+services:
+  # Base de datos MySQL
+  cargadorxls_db_angular:
+    image: mysql:8.0
+    container_name: cargadorxls_db_angular
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: cargadorxls_db
+      MYSQL_PASSWORD: dbpssword
+    restart: always
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - red_backend_db
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      timeout: 20s
+      retries: 10
+
+  # Backend FastAPI
+  cargadorxls_backend_angular:
+    build: ./backend
+    container_name: cargadorxls_backend_angular
+    env_file: ./backend/.env
+    restart: always
+    depends_on:
+      cargadorxls_db_angular:
+        condition: service_healthy
+    networks:
+      - red_backend_db
+      - red_frontend_backend
+    command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    ports:
+      - "8000:8000"
+
+  # Frontend React
+  cargadorxls_frontend_angular:
+    build: ./frontend
+    container_name: cargadorxls_frontend_angular
+    networks:
+      - red_frontend_backend
+    depends_on:
+      - cargadorxls_backend_angular
+    ports:
+      - "4200:4200"  # Asegura que el frontend sea accesible desde el host
+
+
+volumes:
+  mysql_data:
+
+
+networks:
+  red_backend_db:
+    internal: true
+  red_frontend_backend:
+    driver: bridge

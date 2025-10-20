@@ -1,0 +1,31 @@
+<div class="min-h-screen bg-gray-100 p-6">
+    <div class="max-w-6xl mx-auto flex flex-col gap-6">
+
+        <!-- 📤 Carga de archivo -->
+        <div class="bg-white p-8 rounded-2xl shadow-lg flex flex-col gap-6 border border-gray-200">
+            <h2 class="text-2xl font-semibold text-center text-gray-800">📤 Cargar archivo Excel</h2>
+
+            <input type="file" accept=".xls,.xlsx" (change)="handleFileChange($event)"
+                class="block w-full text-sm text-gray-700 file:mr-4 file:py-3 file:px-6 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-all duration-200" />
+
+            <button (click)="handleUpload()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-xl transition-all duration-200 w-fit mx-auto">
+                🚀 Subir archivo
+            </button>
+
+            <!-- 🧩 Subcomponente: barra de progreso -->
+            <app-progress-bar [progress]="progress" [status]="status"></app-progress-bar>
+        </div>
+
+        <!-- 🧩 Subcomponente: selector de lote -->
+        <app-batch-selector [batches]="availableBatches" [selectedBatch]="batchId"
+            (batchSelected)="handleBatchSelect($event)"></app-batch-selector>
+
+        <!-- 🧩 Subcomponente: tabla de datos -->
+        <div class="bg-white p-6 rounded shadow overflow-auto">
+            <h2 class="text-xl font-bold mb-4">📊 Datos cargados{{ batchId ? ' - Lote actual: ' + batchId : '' }}</h2>
+            <app-data-table [data]="uploadedData" [currentPage]="currentPage" [rowsPerPage]="rowsPerPage"
+                (pageChange)="currentPage = $event"></app-data-table>
+        </div>
+    </div>
+</div>
