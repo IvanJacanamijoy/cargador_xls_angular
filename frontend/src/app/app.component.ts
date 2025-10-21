@@ -8,7 +8,7 @@ import { HttpClientModule } from '@angular/common/http'; // ✅ Importa esto
   standalone: true,
   imports: [
     RouterOutlet,
-    HttpClientModule,       // ✅ Añade aquí
+    HttpClientModule,     
     UploaderComponent
   ],
   templateUrl: './app.component.html',
