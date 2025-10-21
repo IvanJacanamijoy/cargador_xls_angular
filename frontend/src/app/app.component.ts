@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { UploaderComponent } from './pages/uploader/uploader.component';
+import { UploaderComponent } from './modules/uploader/uploader.component';
 import { HttpClientModule } from '@angular/common/http'; // ✅ Importa esto
 
 @Component({

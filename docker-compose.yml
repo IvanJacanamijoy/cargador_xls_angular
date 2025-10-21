@@ -5,10 +5,7 @@ services:
   cargadorxls_db_angular:
     image: mysql:8.0
     container_name: cargadorxls_db_angular
-    environment:
-      MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: cargadorxls_db
-      MYSQL_PASSWORD: dbpssword
+    env_file: ./backend/.env
     restart: always
     volumes:
       - mysql_data:/var/lib/mysql
@@ -56,7 +53,7 @@ services:
     depends_on:
       - cargadorxls_backend_angular
     ports:
-      - "4200:4200"  # Expone el puerto 4200 del contenedor al host
+      - "4200:4200"  
     environment:
       - NG_CLI_ANALYTICS=false
       - NODE_ENV=development
