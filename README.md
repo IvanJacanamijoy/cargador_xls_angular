@@ -15,7 +15,7 @@ Este proyecto es una aplicación web para cargar y procesar archivos Excel (.xls
    cd cargador_xls_angular
    ```
 
-2. Crea un archivo `.env` en la raíz del proyecto con las siguientes variables de entorno:
+2. Crea un archivo `.env` en la carpeta backend del proyecto con las siguientes variables de entorno:
    ```
    # Backend
    APP_NAME=
