@@ -8,12 +8,12 @@ import { HttpClientModule } from '@angular/common/http'; // ✅ Importa esto
   standalone: true,
   imports: [
     RouterOutlet,
-    HttpClientModule,       // ✅ Añade aquí
+    HttpClientModule,     
     UploaderComponent
   ],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  title = 'frontend2';
+  title = 'frontend';
 }

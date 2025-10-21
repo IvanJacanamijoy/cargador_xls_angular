@@ -21,9 +21,13 @@ services:
 
   # Backend FastAPI
   cargadorxls_backend_angular:
-    build: ./backend
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: cargadorxls_backend_angular
     env_file: ./backend/.env
+    environment:
+      - DATABASE_HOST=cargadorxls_db_angular
     restart: always
     depends_on:
       cargadorxls_db_angular:
@@ -40,24 +44,29 @@ services:
     ports:
       - "8000:8000"
 
-  # Frontend React
+  # Frontend Angular
   cargadorxls_frontend_angular:
-    build: ./frontend
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
     container_name: cargadorxls_frontend_angular
     networks:
       - red_frontend_backend
+    restart: always
     depends_on:
       - cargadorxls_backend_angular
     ports:
-      - "4200:4200"  # Asegura que el frontend sea accesible desde el host
-
+      - "4200:4200"  # Expone el puerto 4200 del contenedor al host
+    environment:
+      - NG_CLI_ANALYTICS=false
+      - NODE_ENV=development
 
 volumes:
   mysql_data:
-
 
 networks:
   red_backend_db:
     internal: true
   red_frontend_backend:
     driver: bridge
+
