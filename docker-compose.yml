@@ -1,6 +1,4 @@
-version: '3.9'
-
-services:
+ng generate component components/navbarng generate component components/navbarservices:
   # Base de datos MySQL
   cargadorxls_db_angular:
     image: mysql:8.0
@@ -54,9 +52,6 @@ services:
       - cargadorxls_backend_angular
     ports:
       - "4200:4200"  
-    environment:
-      - NG_CLI_ANALYTICS=false
-      - NODE_ENV=development
 
 volumes:
   mysql_data:

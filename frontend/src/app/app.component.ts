@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { UploaderComponent } from './modules/uploader/uploader.component';
-import { HttpClientModule } from '@angular/common/http'; // ✅ Importa esto
+import { HttpClientModule } from '@angular/common/http';
+import { NavbarComponent } from './modules/navbar/navbar.component';
 
 @Component({
   selector: 'app-root',
@@ -9,7 +10,8 @@ import { HttpClientModule } from '@angular/common/http'; // ✅ Importa esto
   imports: [
     RouterOutlet,
     HttpClientModule,     
-    UploaderComponent
+    UploaderComponent,
+    NavbarComponent
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
