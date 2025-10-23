@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DataTableComponent } from '../../components/data-table/data-table.component';
-import { ProgressBarComponent } from '../../components/progress-bar/progress-bar.component';
-import { BatchSelectorComponent } from '../../components/batch-selector/batch-selector.component';
+import { DataTableComponent } from '../data-table/data-table.component';
+import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
+import { BatchSelectorComponent } from '../batch-selector/batch-selector.component';
 import { OnInit } from '@angular/core';
 import { UploadedRow } from '../../models/uploaded-row';
 import { UploadService } from '../../services/upload.service';
