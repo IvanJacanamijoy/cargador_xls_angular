@@ -55,9 +55,6 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "browserTarget": "frontend:build"
-          },
           "configurations": {
             "production": {
               "browserTarget": "frontend:build:production"
@@ -96,6 +93,6 @@
     }
   },
   "cli": {
-    "analytics": "8d91b1d9-c305-4f0d-9eda-1d4390cf90c7"
+    "analytics": "41c6fc2e-2b45-4538-bea3-11d38efe9694"
   }
 }

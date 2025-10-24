@@ -1,4 +1,4 @@
-ng generate component components/navbarng generate component components/navbarservices:
+services:
   # Base de datos MySQL
   cargadorxls_db_angular:
     image: mysql:8.0

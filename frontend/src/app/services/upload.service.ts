@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 export class UploadService {
   private API_URL = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   initUpload(file: File): Observable<any> {
     const formData = new FormData();
@@ -15,7 +15,7 @@ export class UploadService {
     return this.http.post(`${this.API_URL}/upload/init`, formData);
   }
 
-  processBatch(batchId: string): Observable<any> {
+  processBatchById(batchId: string): Observable<any> {
     return this.http.post(`${this.API_URL}/upload/process/${batchId}`, {});
   }
 
@@ -25,5 +25,9 @@ export class UploadService {
 
   getBatchData(batchId: string): Observable<any> {
     return this.http.get(`${this.API_URL}/data/batch/${batchId}?limit=1000`);
+  }
+
+  processBatch(payload: { batchId: string | null; sheets: { name: string; data: any[][] }[] }): Observable<any> {
+    return this.http.post(`${this.API_URL}/data/process/`, {});
   }
 }
