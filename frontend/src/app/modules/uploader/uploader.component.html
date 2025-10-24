@@ -3,8 +3,15 @@
     <!-- File Upload Section -->
     <section class="mb-12">
       <h2 class="text-2xl font-semibold text-gray-800 mb-6">Cargar archivo Excel</h2>
+
+
       <div class="flex items-center space-x-4 mb-6">
         <input type="file" accept=".xls,.xlsx" (change)="handleFileChange($event)" id="file-input" class="hidden" />
+
+
+
+
+
         <label for="file-input"
           class="flex-1 cursor-pointer bg-blue-50 hover:bg-blue-100 text-blue-600 font-medium py-3 px-4 rounded-lg transition duration-300 ease-in-out flex items-center justify-center border-2 border-blue-200">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
@@ -14,6 +21,12 @@
           </svg>
           <span>Seleccionar archivo</span>
         </label>
+
+
+
+
+
+
 
         <button (click)="handleUpload()"
           class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-300 ease-in-out flex items-center">
@@ -26,11 +39,18 @@
         </button>
       </div>
 
+
+
+
       <!-- Progress Bar Component -->
       <app-progress-bar [progress]="progress" [status]="status" class="w-full"></app-progress-bar>
     </section>
 
     <app-excel-preview [file]="file" (sheetsConfirmed)="onSheetsConfirmed($event)"></app-excel-preview>
+
+
+
+
 
     <!-- Batch Selector Component -->
     <app-batch-selector [batches]="availableBatches" [selectedBatch]="batchId"
