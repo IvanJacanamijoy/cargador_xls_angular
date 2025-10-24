@@ -1,30 +1,16 @@
-<div *ngIf="progress > 0" class="mt-6 bg-white rounded-lg shadow-md p-6">
-  <div class="mb-4">
-    <div class="flex justify-between items-center mb-2">
-      <span class="text-sm font-medium text-gray-700">Progreso</span>
-      <span class="text-sm font-semibold text-blue-600">{{ progress.toFixed(2) }}%</span>
+<div *ngIf="progress > 0" class="progress-container mt-4">
+  <div class="progress-wrapper">
+    <div class="progress-label text-sm text-center mb-2">
+      Progreso: <span class="progress-percentage">{{ progress.toFixed(2) }}%</span>
     </div>
-    <div class="w-full bg-gray-200 rounded-full h-2.5">
-      <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-in-out" [style.width.%]="progress"></div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" [style.width.%]="progress"></div>
     </div>
   </div>
 
-  <div *ngIf="status" class="space-y-2 text-sm">
-    <div class="flex justify-between items-center">
-      <span class="text-gray-600">Tiempo restante:</span>
-      <span class="font-medium text-gray-800">{{ status.estimated_time_remaining }}s</span>
-    </div>
-    <div class="flex justify-between items-center">
-      <span class="text-gray-600">Éxitos / Fallos:</span>
-      <div>
-        <span class="font-medium text-green-600">{{ status.successful }}</span>
-        <span class="text-gray-400 mx-1">/</span>
-        <span class="font-medium text-red-600">{{ status.failed }}</span>
-      </div>
-    </div>
-    <div class="flex justify-between items-center">
-      <span class="text-gray-600">Procesados:</span>
-      <span class="font-medium text-gray-800">{{ status.processed }} / {{ status.total }}</span>
-    </div>
+  <div *ngIf="status" class="progress-status text-sm text-center mt-4">
+    <div class="status-line">⏳ <span class="status-label">Tiempo restante:</span> {{ status.estimated_time_remaining }}s</div>
+    <div class="status-line">✅ <span class="status-label">Éxitos:</span> {{ status.successful }} | ❌ <span class="status-label">Fallos:</span> {{ status.failed }}</div>
+    <div class="status-line">📦 <span class="status-label">Procesados:</span> {{ status.processed }} / {{ status.total }}</div>
   </div>
 </div>
