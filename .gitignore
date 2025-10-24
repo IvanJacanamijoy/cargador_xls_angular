@@ -92,3 +92,6 @@ Thumbs.db
 **/dist/
 **/out/
 
+*.pyc
+__pycache__/
+.venv/

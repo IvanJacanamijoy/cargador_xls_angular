@@ -15,6 +15,29 @@ services:
       retries: 10
 
   # Backend FastAPI
+  # cargadorxls_backend_angular:
+  #   build: 
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   container_name: cargadorxls_backend_angular
+  #   env_file: ./backend/.env
+  #   environment:
+  #     - DATABASE_HOST=cargadorxls_db_angular
+  #   restart: always
+  #   depends_on:
+  #     cargadorxls_db_angular:
+  #       condition: service_healthy
+  #   networks:
+  #     - red_backend_db
+  #     - red_frontend_backend
+  #   command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+  #   healthcheck:
+  #     test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #   ports:
+  #     - "8000:8000"
   cargadorxls_backend_angular:
     build: 
       context: ./backend
@@ -31,6 +54,8 @@ services:
       - red_backend_db
       - red_frontend_backend
     command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
       interval: 30s
@@ -38,6 +63,7 @@ services:
       retries: 5
     ports:
       - "8000:8000"
+
 
   # Frontend Angular
   cargadorxls_frontend_angular:
