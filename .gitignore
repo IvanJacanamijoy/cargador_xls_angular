@@ -36,13 +36,6 @@ backend/*.pyd
 backend/.idea/
 
 # ========================
-# 📦 DOCKER
-# ========================
-**/.dockerignore
-**/Dockerfile
-**/docker-compose.override.yml
-
-# ========================
 # 🧪 TESTS
 # ========================
 **/coverage/

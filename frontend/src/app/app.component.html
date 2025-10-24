@@ -1,8 +1,9 @@
-<app-navbar></app-navbar>
+<div class="min-h-screen bg-gray-100 dark:bg-gray-900">
+  <app-navbar></app-navbar>
 
-<main>
-  <div class="container">
-    <router-outlet></router-outlet>
-  </div>
-</main>
-
+  <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 max-w-7xl">
+    <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

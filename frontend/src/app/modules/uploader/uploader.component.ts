@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DataTableComponent } from '../../components/data-table/data-table.component';
-import { ProgressBarComponent } from '../../components/progress-bar/progress-bar.component';
-import { BatchSelectorComponent } from '../../components/batch-selector/batch-selector.component';
+import { DataTableComponent } from '../data-table/data-table.component';
+import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
+import { BatchSelectorComponent } from '../batch-selector/batch-selector.component';
 import { OnInit } from '@angular/core';
 import { UploadedRow } from '../../models/uploaded-row';
 import { UploadService } from '../../services/upload.service';
+import { ExcelPreviewComponent } from '../excel-preview/excel-preview.component';
+import { SheetData } from '../../models/sheet-data.models';
 
 
 @Component({
@@ -17,7 +19,8 @@ import { UploadService } from '../../services/upload.service';
     FormsModule,
     DataTableComponent,
     ProgressBarComponent,
-    BatchSelectorComponent
+    BatchSelectorComponent,
+    ExcelPreviewComponent
   ],
   templateUrl: './uploader.component.html',
   styleUrls: ['./uploader.component.css']
@@ -32,6 +35,8 @@ export class UploaderComponent implements OnInit {
   currentPage = 0;
   rowsPerPage = 30;
   Math: any;
+  confirmedSheets: SheetData[] = []; // ← hojas validadas y confirmadas
+
 
   constructor(private uploadService: UploadService) { }
 
@@ -57,13 +62,16 @@ export class UploaderComponent implements OnInit {
 
   handleFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (input.files?.length) {
-      this.file = input.files[0];
-    }
+    this.file = input.files?.[0] ?? null;
   }
 
+  onSheetsConfirmed(sheets: SheetData[]): void {
+    this.confirmedSheets = sheets;
+  }
+
+
   handleUpload(): void {
-    if (!this.file) return;
+    if (!this.file || this.confirmedSheets.length === 0) return;
 
     this.uploadService.initUpload(this.file).subscribe({
       next: res => {
@@ -90,12 +98,23 @@ export class UploaderComponent implements OnInit {
         socket.onerror = err => console.error('❌ Error en WebSocket:', err);
         socket.onclose = () => console.log('🔴 WebSocket cerrado');
 
-        this.uploadService.processBatch(this.batchId!).subscribe();
+        // Enviar solo hojas confirmadas
+        const payload = {
+          batchId: this.batchId,
+          sheets: this.confirmedSheets.map(s => ({
+            name: s.name,
+            data: s.data
+          }))
+        };
+
+        this.uploadService.processBatch(payload).subscribe();
+
         this.fetchBatches();
       },
       error: err => console.error('Error en la carga:', err)
     });
   }
+
 
   handleBatchSelect(batch: string): void {
     this.batchId = batch;

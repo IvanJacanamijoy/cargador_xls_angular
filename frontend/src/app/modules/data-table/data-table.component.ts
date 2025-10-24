@@ -15,6 +15,8 @@ export class DataTableComponent {
   @Input() rowsPerPage: number = 30;
   @Output() pageChange = new EventEmitter<number>();
 
+  readonly Math = Math;
+
   get paginatedData(): UploadedRow[] {
     const start = this.currentPage * this.rowsPerPage;
     return this.data.slice(start, start + this.rowsPerPage);
@@ -25,10 +27,26 @@ export class DataTableComponent {
   }
 
   previousPage(): void {
-    this.pageChange.emit(Math.max(this.currentPage - 1, 0));
+    if (this.currentPage > 0) {
+      this.pageChange.emit(this.currentPage - 1);
+    }
   }
 
   nextPage(): void {
-    this.pageChange.emit(Math.min(this.currentPage + 1, this.totalPages - 1));
+    if (this.currentPage < this.totalPages - 1) {
+      this.pageChange.emit(this.currentPage + 1);
+    }
+  }
+
+  getHeaders(): string[] {
+    return ['Código', 'Nombre', 'Nacimiento', 'Dirección', 'Localidad', 'Teléfono', 'Email', 'Alta', 'Grupo'];
+  }
+
+  getKeys(): (keyof UploadedRow)[] {
+    return ['codigo_cliente', 'nombre_completo', 'fecha_nacimiento', 'direccion', 'localidad_cp', 'telefono', 'email', 'fecha_alta', 'grupo_clientes'];
+  }
+
+  getValue(row: UploadedRow, key: keyof UploadedRow): string {
+    return row[key] || '-';
   }
 }
