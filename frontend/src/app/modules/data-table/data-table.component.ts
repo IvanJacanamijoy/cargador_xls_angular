@@ -43,7 +43,9 @@ export class DataTableComponent {
    * Emite un evento con el nuevo número de página.
    */
   previousPage(): void {
-    this.pageChange.emit(Math.max(this.currentPage - 1, 0));
+    if (this.currentPage > 0) {
+      this.pageChange.emit(this.currentPage - 1);
+    }
   }
 
   /**
