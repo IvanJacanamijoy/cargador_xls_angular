@@ -10,7 +10,10 @@ import { UploadService } from '../../services/upload.service';
 import { ExcelPreviewComponent } from '../excel-preview/excel-preview.component';
 import { SheetData } from '../../models/sheet-data.models';
 
-
+/**
+ * Componente para manejar la carga y visualización de archivos Excel.
+ * Permite seleccionar archivos, cargarlos, mostrar progreso y visualizar datos en lotes.
+ */
 @Component({
   selector: 'app-uploader',
   standalone: true,
@@ -37,22 +40,35 @@ export class UploaderComponent implements OnInit {
   Math: any;
   confirmedSheets: SheetData[] = []; // ← hojas validadas y confirmadas
 
-
   constructor(private uploadService: UploadService) { }
 
+  /**
+   * Inicializa el componente obteniendo los lotes disponibles.
+   */
   ngOnInit(): void {
     this.fetchBatches();
   }
 
+  /**
+   * Obtiene los datos paginados para mostrar en la tabla.
+   * returns Array de filas para la página actual.
+   */
   get paginatedData(): UploadedRow[] {
     const start = this.currentPage * this.rowsPerPage;
     return this.uploadedData.slice(start, start + this.rowsPerPage);
   }
 
+  /**
+   * Calcula el número total de páginas basado en los datos cargados.
+   * returns Número total de páginas.
+   */
   get totalPages(): number {
     return Math.ceil(this.uploadedData.length / this.rowsPerPage);
   }
 
+  /**
+   * Obtiene la lista de lotes disponibles del servicio.
+   */
   fetchBatches(): void {
     this.uploadService.getBatches().subscribe({
       next: res => this.availableBatches = res.map((b: any) => b.batch_id),
@@ -60,16 +76,29 @@ export class UploaderComponent implements OnInit {
     });
   }
 
+  /**
+   * Maneja el cambio de archivo seleccionado por el usuario.
+   * param event Evento de cambio de archivo.
+   */
   handleFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.file = input.files?.[0] ?? null;
   }
 
+  /**
+   * Actualiza las hojas confirmadas después de la validación del usuario.
+   * param sheets Array de hojas de datos confirmadas.
+   */
   onSheetsConfirmed(sheets: SheetData[]): void {
     this.confirmedSheets = sheets;
+    console.log(this.confirmedSheets);
   }
 
-
+  /**
+   * Maneja el proceso de carga del archivo y procesamiento de lotes.
+   * Inicia la carga, configura WebSocket para seguimiento de progreso,
+   * y procesa las hojas confirmadas.
+   */
   handleUpload(): void {
     if (!this.file || this.confirmedSheets.length === 0) return;
 
@@ -115,7 +144,10 @@ export class UploaderComponent implements OnInit {
     });
   }
 
-
+  /**
+   * Maneja la selección de un lote existente para visualización.
+   * @param batch ID del lote seleccionado.
+   */
   handleBatchSelect(batch: string): void {
     this.batchId = batch;
     this.currentPage = 0;

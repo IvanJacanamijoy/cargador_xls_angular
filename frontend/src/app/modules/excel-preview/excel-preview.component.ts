@@ -3,6 +3,10 @@ import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/
 import * as XLSX from 'xlsx';
 import { SheetData } from '../../models/sheet-data.models';
 
+/**
+ * Componente para previsualizar y validar archivos Excel.
+ * Permite seleccionar hojas válidas y confirmar la selección.
+ */
 @Component({
   selector: 'app-excel-preview',
   standalone: true,
@@ -23,12 +27,19 @@ export class ExcelPreviewComponent {
     'localidad y codigo postal', 'telefono', 'correo electronico', 'fecha de alta', 'grupo de clientes'
   ];
 
+  /**
+   * Detecta cambios en las propiedades de entrada y lee el archivo Excel si se ha seleccionado uno nuevo.
+   * param changes Cambios detectados en las propiedades de entrada.
+   */
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['file']?.currentValue) {
       this.readExcelFile();
     }
   }
 
+  /**
+   * Lee el archivo Excel seleccionado, procesa sus hojas y valida su contenido.
+   */
   readExcelFile(): void {
     if (!this.file) return;
 
@@ -60,15 +71,27 @@ export class ExcelPreviewComponent {
     reader.readAsArrayBuffer(this.file);
   }
 
+  /**
+   * Valida si una hoja contiene todas las columnas requeridas.
+   * param columns Array de nombres de columnas en la hoja.
+   * returns true si la hoja es válida, false en caso contrario.
+   */
   validateSheet(columns: string[]): boolean {
     return this.validColumns.every(col => columns.includes(col));
   }
 
+  /**
+   * Valida el archivo completo y emite el resultado de la validación.
+   */
   validateFile(): void {
     const isValid = this.sheets.some(sheet => sheet.isValid);
     this.validationComplete.emit(isValid);
   }
 
+  /**
+   * Alterna la selección de una hoja específica.
+   * param sheetName Nombre de la hoja a seleccionar o deseleccionar.
+   */
   toggleSheetSelection(sheetName: string): void {
     const sheet = this.sheets.find(s => s.name === sheetName);
     if (!sheet?.isValid) return;
@@ -78,6 +101,10 @@ export class ExcelPreviewComponent {
       : this.selectedSheets.add(sheetName);
   }
 
+  /**
+   * Confirma la selección de hojas y emite las hojas seleccionadas.
+   * Muestra un mensaje de confirmación antes de emitir.
+   */
   confirmSelection(): void {
     const keptSheets = this.sheets.filter(sheet => this.selectedSheets.has(sheet.name));
     const removedSheets = this.sheets.filter(sheet => !this.selectedSheets.has(sheet.name));
@@ -94,16 +121,17 @@ export class ExcelPreviewComponent {
     }
   }
 
+  /**
+   * Normaliza un texto eliminando acentos, espacios en blanco y convirtiéndolo a minúsculas.
+   * param text Texto a normalizar.
+   * returns Texto normalizado.
+   */
   normalize(text: string): string {
-    console.log('Original text:', text);
     const normalized = text
-      .normalize('NFD') // descompone acentos
-      .replace(/[\u0300-\u036f]/g, '') // elimina marcas diacríticas
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .trim()
       .toLowerCase();
-    console.log('Normalized text:', normalized);
     return normalized;
   }
-
-
 }
