@@ -15,8 +15,28 @@ export class UploadService {
     return this.http.post(`${this.API_URL}/upload/init`, formData);
   }
 
-  processBatchById(batchId: string): Observable<any> {
-    return this.http.post(`${this.API_URL}/upload/process/${batchId}`, {});
+  validateBatch(batchId: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/upload/validate/${batchId}`, {});
+  }
+
+  selectSheets(batchId: string, sheets: string[]): Observable<any> {
+    return this.http.post(`${this.API_URL}/upload/sheets/${batchId}`, sheets);
+  }
+
+  transformBatch(batchId: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/upload/transform/${batchId}`, {});
+  }
+
+  confirmBatch(batchId: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/upload/confirm/${batchId}`, {});
+  }
+
+  getBatchResult(batchId: string): Observable<any> {
+    return this.http.get(`${this.API_URL}/upload/result/${batchId}`);
+  }
+
+  getUploadSchema(): Observable<any> {
+    return this.http.get(`${this.API_URL}/upload/schema`);
   }
 
   getBatches(): Observable<any> {
@@ -25,9 +45,5 @@ export class UploadService {
 
   getBatchData(batchId: string): Observable<any> {
     return this.http.get(`${this.API_URL}/data/batch/${batchId}?limit=1000`);
-  }
-
-  processBatch(payload: { batchId: string | null; sheets: { name: string; data: any[][] }[] }): Observable<any> {
-    return this.http.post(`${this.API_URL}/data/process/`, {});
   }
 }

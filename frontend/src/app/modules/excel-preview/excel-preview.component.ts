@@ -1,12 +1,9 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit } from '@angular/core';
 import * as XLSX from 'xlsx';
 import { SheetData } from '../../models/sheet-data.models';
+import { UploadService } from '../../services/upload.service';
+import { CommonModule } from '@angular/common';
 
-/**
- * Componente para previsualizar y validar archivos Excel.
- * Permite seleccionar hojas válidas y confirmar la selección.
- */
 @Component({
   selector: 'app-excel-preview',
   standalone: true,
@@ -14,32 +11,34 @@ import { SheetData } from '../../models/sheet-data.models';
   templateUrl: './excel-preview.component.html',
   styleUrls: ['./excel-preview.component.css'],
 })
-export class ExcelPreviewComponent {
+export class ExcelPreviewComponent implements OnInit {
   @Input() file: File | null = null;
   @Output() validationComplete = new EventEmitter<boolean>();
   @Output() sheetsConfirmed = new EventEmitter<SheetData[]>();
 
   sheets: SheetData[] = [];
   selectedSheets: Set<string> = new Set();
+  validColumns: string[] = [];
 
-  readonly validColumns = [
-    'id', 'nombre completo', 'fecha de nacimiento', 'direccion',
-    'localidad y codigo postal', 'telefono', 'correo electronico', 'fecha de alta', 'grupo de clientes'
-  ];
+  constructor(private uploadService: UploadService) {}
 
-  /**
-   * Detecta cambios en las propiedades de entrada y lee el archivo Excel si se ha seleccionado uno nuevo.
-   * param changes Cambios detectados en las propiedades de entrada.
-   */
+  ngOnInit() {
+    this.getValidColumns();
+  }
+  getValidColumns() {
+    this.uploadService.getUploadSchema().subscribe({
+      next: (schema) => {
+        this.validColumns = schema.valid_columns;
+      },
+      error: (err) => console.error('Error al obtener el esquema de carga:', err)
+    });
+  }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['file']?.currentValue) {
       this.readExcelFile();
     }
   }
 
-  /**
-   * Lee el archivo Excel seleccionado, procesa sus hojas y valida su contenido.
-   */
   readExcelFile(): void {
     if (!this.file) return;
 
@@ -71,27 +70,15 @@ export class ExcelPreviewComponent {
     reader.readAsArrayBuffer(this.file);
   }
 
-  /**
-   * Valida si una hoja contiene todas las columnas requeridas.
-   * param columns Array de nombres de columnas en la hoja.
-   * returns true si la hoja es válida, false en caso contrario.
-   */
   validateSheet(columns: string[]): boolean {
-    return this.validColumns.every(col => columns.includes(col));
+    return this.validColumns.every(col => columns.includes(this.normalize(col)));
   }
 
-  /**
-   * Valida el archivo completo y emite el resultado de la validación.
-   */
   validateFile(): void {
     const isValid = this.sheets.some(sheet => sheet.isValid);
     this.validationComplete.emit(isValid);
   }
 
-  /**
-   * Alterna la selección de una hoja específica.
-   * param sheetName Nombre de la hoja a seleccionar o deseleccionar.
-   */
   toggleSheetSelection(sheetName: string): void {
     const sheet = this.sheets.find(s => s.name === sheetName);
     if (!sheet?.isValid) return;
@@ -101,37 +88,16 @@ export class ExcelPreviewComponent {
       : this.selectedSheets.add(sheetName);
   }
 
-  /**
-   * Confirma la selección de hojas y emite las hojas seleccionadas.
-   * Muestra un mensaje de confirmación antes de emitir.
-   */
   confirmSelection(): void {
     const keptSheets = this.sheets.filter(sheet => this.selectedSheets.has(sheet.name));
-    const removedSheets = this.sheets.filter(sheet => !this.selectedSheets.has(sheet.name));
-
-    const message = `
-      Hojas que se mantendrán: ${keptSheets.map(s => s.name).join(', ')}
-      Hojas que se eliminarán: ${removedSheets.map(s => s.name).join(', ')}
-
-      ¿Está seguro de continuar?
-    `;
-
-    if (confirm(message)) {
       this.sheetsConfirmed.emit(keptSheets);
     }
-  }
-
-  /**
-   * Normaliza un texto eliminando acentos, espacios en blanco y convirtiéndolo a minúsculas.
-   * param text Texto a normalizar.
-   * returns Texto normalizado.
-   */
   normalize(text: string): string {
-    const normalized = text
+    return text
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .trim()
       .toLowerCase();
-    return normalized;
   }
 }
+
