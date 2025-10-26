@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import * as XLSX from 'xlsx';
 import { SheetData } from '../../models/sheet-data.models';
 import { UploadService } from '../../services/upload.service';
@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './excel-preview.component.html',
   styleUrls: ['./excel-preview.component.css'],
 })
-export class ExcelPreviewComponent implements OnInit {
+export class ExcelPreviewComponent {
   @Input() file: File | null = null;
   @Output() validationComplete = new EventEmitter<boolean>();
   @Output() sheetsConfirmed = new EventEmitter<SheetData[]>();
@@ -25,6 +25,7 @@ export class ExcelPreviewComponent implements OnInit {
   ngOnInit() {
     this.getValidColumns();
   }
+
   getValidColumns() {
     this.uploadService.getUploadSchema().subscribe({
       next: (schema) => {
@@ -33,6 +34,7 @@ export class ExcelPreviewComponent implements OnInit {
       error: (err) => console.error('Error al obtener el esquema de carga:', err)
     });
   }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['file']?.currentValue) {
       this.readExcelFile();
@@ -54,9 +56,15 @@ export class ExcelPreviewComponent implements OnInit {
 
           const rawColumns = Array.isArray(sheetData[0]) ? sheetData[0] : [];
           const columns = rawColumns.map(col => this.normalize(col));
-          const isValid = this.validateSheet(columns);
+          const { isValid, missingColumns } = this.validateSheet(columns);
 
-          return { name, data: sheetData, isValid, columns };
+          return { 
+            name, 
+            data: sheetData, 
+            isValid, 
+            columns,
+            missing_columns: missingColumns
+          };
         });
 
         this.validateFile();
@@ -70,8 +78,12 @@ export class ExcelPreviewComponent implements OnInit {
     reader.readAsArrayBuffer(this.file);
   }
 
-  validateSheet(columns: string[]): boolean {
-    return this.validColumns.every(col => columns.includes(this.normalize(col)));
+  validateSheet(columns: string[]): { isValid: boolean, missingColumns: string[] } {
+    const missingColumns = this.validColumns.filter(col => !columns.includes(this.normalize(col)));
+    return {
+      isValid: missingColumns.length === 0,
+      missingColumns
+    };
   }
 
   validateFile(): void {
@@ -90,8 +102,9 @@ export class ExcelPreviewComponent implements OnInit {
 
   confirmSelection(): void {
     const keptSheets = this.sheets.filter(sheet => this.selectedSheets.has(sheet.name));
-      this.sheetsConfirmed.emit(keptSheets);
-    }
+    this.sheetsConfirmed.emit(keptSheets);
+  }
+
   normalize(text: string): string {
     return text
       .normalize('NFD')
@@ -100,4 +113,3 @@ export class ExcelPreviewComponent implements OnInit {
       .toLowerCase();
   }
 }
-

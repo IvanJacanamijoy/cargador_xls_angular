@@ -6,9 +6,8 @@ class BulkData(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     batch_id = Column(String(50), index=True, nullable=False)
-
-    codigo_cliente = Column(String(20), nullable=True)  # ← nuevo campo
-    nombre_completo = Column(String(255))
+    codigo_cliente = Column(String(20), nullable=True)
+    nombre_completo = Column(String(255), nullable=True)
     fecha_nacimiento = Column(Date, nullable=True)
     direccion = Column(String(255), nullable=True)
     localidad_cp = Column(String(255), nullable=True)
@@ -16,10 +15,8 @@ class BulkData(Base):
     email = Column(String(255), nullable=False, index=True)
     fecha_alta = Column(Date, nullable=True)
     grupo_clientes = Column(String(100), nullable=True)
-
     valor = Column(Float, nullable=True)
     descripcion = Column(Text, nullable=True)
-
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     def __repr__(self):

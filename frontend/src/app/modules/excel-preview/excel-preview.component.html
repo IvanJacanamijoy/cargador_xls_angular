@@ -1,6 +1,32 @@
 <div *ngIf="file" class="p-6 bg-white rounded shadow-md">
   <h2 class="text-2xl font-semibold mb-4">📄 Vista previa del archivo Excel</h2>
 
+  <div *ngIf="sheets.length > 0" class="mt-4">
+    <h2 class="text-xl font-semibold mb-2">Hojas del archivo Excel</h2>
+    <div *ngFor="let sheet of sheets" class="mb-2">
+      <label class="inline-flex items-center">
+        <input type="checkbox"
+        [disabled]="!sheet.isValid"
+        (change)="toggleSheetSelection(sheet.name)"
+        [checked]="selectedSheets.has(sheet.name)"
+               class="form-checkbox h-5 w-5 text-blue-600">
+        <span class="ml-2">{{ sheet.name }}
+          <span *ngIf="sheet.isValid" class="text-green-500">(Válida)</span>
+          <span *ngIf="!sheet.isValid" class="text-red-500">(Inválida)</span>
+        </span>
+    </label>
+      <div *ngIf="!sheet.isValid && sheet.missing_columns.length > 0" class="text-sm text-red-500 ml-7">
+        Columnas faltantes: {{ sheet.missing_columns.join(', ') }}
+    </div>
+    </div>
+  <button
+    (click)="confirmSelection()"
+    [disabled]="selectedSheets.size === 0"
+      class="mt-4 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed">
+      Confirmar selección
+  </button>
+</div>
+
   <div *ngFor="let sheet of sheets" class="mb-6 border-b pb-4">
     <div class="flex items-center justify-between mb-2">
       <h3 class="text-lg font-medium">{{ sheet.name }}</h3>
@@ -14,17 +40,6 @@
         {{ sheet.isValid ? '✅ Válido' : '❌ Inválido' }}
       </span>
     </div>
-
-    <label class="flex items-center gap-2 mb-2">
-      <input
-        type="checkbox"
-        [disabled]="!sheet.isValid"
-        (change)="toggleSheetSelection(sheet.name)"
-        [checked]="selectedSheets.has(sheet.name)"
-        class="accent-blue-600 disabled:opacity-50"
-      />
-      <span class="text-sm">Seleccionar para cargar</span>
-    </label>
 
     <div *ngIf="sheet.data.length > 0" class="overflow-auto">
       <table class="table-auto w-full text-sm border border-gray-300 mb-2">
@@ -45,12 +60,5 @@
       Esta hoja no cumple con la estructura requerida y no puede ser seleccionada.
     </p>
   </div>
-
-  <button
-    (click)="confirmSelection()"
-    [disabled]="selectedSheets.size === 0"
-    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-  >
-    ✅ Confirmar selección
-  </button>
 </div>
+

@@ -1,62 +1,54 @@
-<div class="container mx-auto p-4 max-w-4xl">
-  <div class="bg-white shadow-lg rounded-xl p-8">
-    <!-- File Upload Section -->
-    <section class="mb-12">
-      <h2 class="text-2xl font-semibold text-gray-800 mb-6">Cargar archivo Excel</h2>
-      <div class="flex items-center space-x-4 mb-6">
-        <input type="file" accept=".xls,.xlsx" (change)="handleFileChange($event)" id="file-input" class="hidden" />
+<div class="container mx-auto p-4">
+  <h1 class="text-2xl font-bold mb-4">Cargador de Archivos Excel</h1>
 
-        <label for="file-input"
-          class="flex-1 cursor-pointer bg-blue-50 hover:bg-blue-100 text-blue-600 font-medium py-3 px-4 rounded-lg transition duration-300 ease-in-out flex items-center justify-center border-2 border-blue-200">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-          </svg>
-          <span>Seleccionar archivo</span>
-        </label>
-
-        <button (click)="handleUpload()"
-          class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-300 ease-in-out flex items-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          Subir archivo
-        </button>
-      </div>
-
-
-
-
-      <!-- Progress Bar Component -->
-      <app-progress-bar [progress]="progress" [status]="status" class="w-full"></app-progress-bar>
-    </section>
-
-    <app-excel-preview [file]="file" (sheetsConfirmed)="onSheetsConfirmed($event)"></app-excel-preview>
-
-
-
-
-
-    <!-- Batch Selector Component -->
-    <app-batch-selector [batches]="availableBatches" [selectedBatch]="batchId"
-      (batchSelected)="handleBatchSelect($event)" class="mb-12">
-    </app-batch-selector>
-
-    <!-- Data Table Section -->
-    <section>
-      <div class="flex justify-between items-center mb-6">
-        <h2 class="text-2xl font-semibold text-gray-800">Datos cargados</h2>
-        <div *ngIf="batchId" class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
-          Lote actual: {{ batchId }}
-        </div>
-      </div>
-      <app-data-table [data]="uploadedData" [currentPage]="currentPage" [rowsPerPage]="rowsPerPage"
-        (pageChange)="currentPage = $event">
-      </app-data-table>
-    </section>
+  <!-- Selección de archivo -->
+  <div class="mb-4">
+    <input type="file" (change)="handleFileChange($event)" accept=".xlsx, .xls" class="block w-full text-sm text-gray-500
+      file:mr-4 file:py-2 file:px-4
+      file:rounded-full file:border-0
+      file:text-sm file:font-semibold
+      file:bg-violet-50 file:text-violet-700
+      hover:file:bg-violet-100
+    "/>
   </div>
 
+  <!-- Previsualización de Excel -->
+  <app-excel-preview
+    [file]="file"
+    (validationComplete)="onValidationComplete($event)"
+    (sheetsConfirmed)="onSheetsConfirmed($event)">
+  </app-excel-preview>
+
+  <!-- Botón de carga -->
+  <button
+    (click)="handleUpload()"
+    [disabled]="!file || confirmedSheets.length === 0"
+    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed">
+    Cargar Archivo
+  </button>
+
+  <!-- Indicador de progreso -->
+  <div *ngIf="progress > 0" class="mt-4">
+    <app-progress-bar [progress]="progress"></app-progress-bar>
+  </div>
+
+  <!-- Mensajes de estado -->
+  <div *ngIf="status" class="mt-4 p-4 bg-gray-100 rounded">
+    <p>Estado: {{ status.message }}</p>
+  </div>
+
+  <!-- Selector de lotes -->
+  <app-batch-selector
+    [batches]="availableBatches"
+    [selectedBatch]="batchId"
+    (batchSelected)="handleBatchSelect($event)">
+  </app-batch-selector>
+
+  <!-- Tabla de datos -->
+  <app-data-table
+    [data]="paginatedData"
+    [currentPage]="currentPage"
+    [rowsPerPage]="rowsPerPage"
+    (pageChange)="currentPage = $event">
+  </app-data-table>
 </div>

@@ -22,12 +22,12 @@ import { SheetData } from '../../models/sheet-data.models';
     ExcelPreviewComponent
   ],
   templateUrl: './uploader.component.html',
-  styleUrls: ['./uploader.component.css']
+  styleUrls: ['./uploader.component.scss']
 })
 export class UploaderComponent implements OnInit {
   file: File | null = null;
   progress = 0;
-  status: any = null;
+  status: { message: string, type: 'info' | 'success' | 'error' } | null = null;
   uploadedData: UploadedRow[] = [];
   batchId: string | null = null;
   availableBatches: string[] = [];
@@ -35,6 +35,7 @@ export class UploaderComponent implements OnInit {
   rowsPerPage = 30;
   Math: any;
   confirmedSheets: SheetData[] = [];
+
   constructor(private uploadService: UploadService) { }
 
   ngOnInit(): void {
@@ -53,81 +54,160 @@ export class UploaderComponent implements OnInit {
   fetchBatches(): void {
     this.uploadService.getBatches().subscribe({
       next: res => this.availableBatches = res,
-      error: err => console.error('Error al obtener lotes:', err)
+      error: err => this.showError('Error al obtener lotes', err)
     });
   }
 
   handleFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.file = input.files?.[0] ?? null;
+    this.status = null;
+    this.progress = 0;
+  }
+
+  onValidationComplete(isValid: boolean): void {
+    if (isValid) {
+      this.showInfo('Archivo validado correctamente');
+    } else {
+      this.showError('El archivo no es válido');
+    }
   }
 
   onSheetsConfirmed(sheets: SheetData[]): void {
     this.confirmedSheets = sheets;
+    this.showInfo(`${sheets.length} hojas seleccionadas para carga`);
   }
 
   handleUpload(): void {
-    if (!this.file || this.confirmedSheets.length === 0) return;
+    if (!this.file) return;
 
-    this.uploadService.initUpload(this.file).subscribe({
+    const formData = new FormData();
+    formData.append('file', this.file);
+
+    this.progress = 10;
+    console.log(formData);
+    this.showInfo('Iniciando carga del archivo...');
+
+    this.uploadService.initUpload(formData).subscribe({
       next: res => {
         this.batchId = res.batch_id;
-        this.validateAndProcessBatch();
+        this.progress = 30;
+        this.showInfo('Archivo cargado. Iniciando validación...');
+        if (this.batchId) {
+        this.validateBatch(this.batchId, formData);
+        } else {
+          this.showError('No se recibió un ID de lote válido');
+  }
       },
-      error: err => console.error('Error en la carga:', err)
+      error: err => this.showError('Error en la carga del archivo', err)
     });
   }
 
-  validateAndProcessBatch(): void {
-    this.uploadService.validateBatch(this.batchId!).subscribe({
+  validateBatch(batchId: string, formData: FormData): void {
+    console.log(formData);
+    this.uploadService.validateBatch(batchId, formData).subscribe({
       next: validationResult => {
+        this.progress = 50;
+        this.showInfo('Validación completada. Procesando hojas...');
         this.handleSheetSelection(validationResult.sheets);
       },
-      error: err => console.error('Error en la validación:', err)
+      error: err => this.showError('Error en la validación del lote', err)
     });
   }
 
   handleSheetSelection(sheets: any[]): void {
-    // Aquí iría la lógica para que el usuario seleccione las hojas válidas
-    // Por ahora, seleccionaremos todas las hojas válidas automáticamente
-    const validSheets = sheets.filter(sheet => sheet.is_valid).map(sheet => sheet.name);
+    if (!this.batchId) {
+      this.showError('No hay un ID de lote válido');
+      return;
+    }
 
-    this.uploadService.selectSheets(this.batchId!, validSheets).subscribe({
-      next: () => this.transformBatch(),
-      error: err => console.error('Error al seleccionar hojas:', err)
+    if (this.confirmedSheets.length === 0) {
+      this.showError('No se han seleccionado hojas para procesar');
+      return;
+    }
+
+    const selectedSheetNames = this.confirmedSheets.map(sheet => sheet.name);
+    console.log('Hojas seleccionadas:', selectedSheetNames);
+    this.uploadService.selectSheets(this.batchId, selectedSheetNames).subscribe({
+      next: () => {
+        this.progress = 70;
+        this.showInfo('Hojas seleccionadas. Transformando datos...');
+        this.transformBatch();
+      },
+      error: err => this.showError('Error al seleccionar hojas', err)
     });
   }
 
   transformBatch(): void {
-    this.uploadService.transformBatch(this.batchId!).subscribe({
-      next: () => this.confirmBatch(),
-      error: err => console.error('Error al transformar el lote:', err)
+    if (!this.batchId) {
+      this.showError('No hay un ID de lote válido');
+      return;
+    }
+    this.uploadService.transformBatch(this.batchId).subscribe({
+      next: () => {
+        this.progress = 80;
+        this.showInfo('Datos transformados. Confirmando carga...');
+        this.confirmBatch();
+      },
+      error: err => this.showError('Error al transformar el lote', err)
     });
   }
 
   confirmBatch(): void {
-    this.uploadService.confirmBatch(this.batchId!).subscribe({
-      next: () => this.getBatchResult(),
-      error: err => console.error('Error al confirmar el lote:', err)
+    if (!this.batchId) {
+      this.showError('No hay un ID de lote válido');
+      return;
+    }
+    this.uploadService.confirmBatch(this.batchId).subscribe({
+      next: () => {
+        this.progress = 90;
+        this.showInfo('Carga confirmada. Obteniendo resultados...');
+        this.getBatchResult();
+      },
+      error: err => this.showError('Error al confirmar el lote', err)
     });
   }
 
   getBatchResult(): void {
-    this.uploadService.getBatchResult(this.batchId!).subscribe({
+    if (!this.batchId) {
+      this.showError('No hay un ID de lote válido');
+      return;
+    }
+    this.uploadService.getBatchResult(this.batchId).subscribe({
       next: result => {
         this.uploadedData = result.sheets.flatMap((sheet: any) => sheet.data);
+        this.progress = 100;
+        this.showSuccess('Proceso de carga completado con éxito');
         this.fetchBatches();
       },
-      error: err => console.error('Error al obtener resultados del lote:', err)
+      error: err => this.showError('Error al obtener resultados del lote', err)
     });
   }
+
   handleBatchSelect(batch: string): void {
     this.batchId = batch;
     this.currentPage = 0;
+    this.showInfo('Cargando datos del lote seleccionado...');
     this.uploadService.getBatchData(batch).subscribe({
-      next: data => this.uploadedData = data || [],
-      error: err => console.error('Error al cargar lote:', err)
+      next: data => {
+        this.uploadedData = data || [];
+        this.showSuccess('Datos del lote cargados correctamente');
+      },
+      error: err => this.showError('Error al cargar lote', err)
     });
+  }
+
+  private showInfo(message: string): void {
+    this.status = { message, type: 'info' };
+  }
+
+  private showSuccess(message: string): void {
+    this.status = { message, type: 'success' };
+  }
+
+  private showError(message: string, error?: any): void {
+    console.error(message, error);
+    this.status = { message, type: 'error' };
   }
 }
 

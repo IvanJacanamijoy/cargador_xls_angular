@@ -1,12 +1,12 @@
 export interface UploadedRow {
-  codigo_cliente: string;
-  nombre_completo: string;
-  fecha_nacimiento: string;
-  direccion: string;
-  localidad_cp: string;
-  telefono: string;
-  email: string;
-  fecha_alta: string;
-  grupo_clientes: string;
+  id?: string;
+  'nombre completo'?: string;
+  'fecha de nacimiento'?: string;
+  direccion?: string;
+  'localidad y codigo postal'?: string;
+  telefono?: string;
+  'correo electronico'?: string;
+  'fecha de alta'?: string;
+  'grupo de clientes'?: string;
 }
 
