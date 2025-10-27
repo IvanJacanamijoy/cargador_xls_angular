@@ -1,1 +1,37 @@
-<p>Pagina de estadisticas</p>
+<div class="bg-white shadow-lg rounded-lg p-6 max-w-4xl mx-auto my-8">
+  <h2 class="text-2xl font-bold text-gray-800 mb-6">Estadísticas de Clientes</h2>
+  
+  <div *ngIf="statisticsData" class="space-y-8">
+    <div class="bg-blue-50 rounded-lg p-4 flex items-center justify-between">
+      <span class="text-lg font-semibold text-blue-700">Total de registros:</span>
+      <span class="text-2xl font-bold text-blue-800">{{ statisticsData?.totalRecords }}</span>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Distribución por Grupo de Clientes</h3>
+        <div class="chart-container aspect-square">
+          <canvas id="groupChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Clientes por Año de Alta</h3>
+        <div class="chart-container aspect-square">
+          <canvas id="yearJoinedChart"></canvas>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-4">
+      <h3 class="text-lg font-semibold text-gray-700 mb-4">Clientes por Año de Nacimiento</h3>
+      <div class="chart-container aspect-video">
+        <canvas id="birthYearChart"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <div *ngIf="!statisticsData" class="flex justify-center items-center h-64">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+  </div>
+</div>
