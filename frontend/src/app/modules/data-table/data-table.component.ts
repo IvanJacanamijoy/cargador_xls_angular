@@ -12,7 +12,7 @@ import { UploadedRow } from '../../models/uploaded-row';
 export class DataTableComponent {
   @Input() data: UploadedRow[] = [];
   @Input() currentPage: number = 0;
-  @Input() rowsPerPage: number = 30;
+  @Input() rowsPerPage: number = 100;
   @Output() pageChange = new EventEmitter<number>();
 
   readonly Math = Math;
@@ -47,11 +47,7 @@ export class DataTableComponent {
   }
 
   getKeys(): (keyof UploadedRow)[] {
-    return [
-      'id', 'nombre completo', 'fecha de nacimiento', 'direccion',
-      'localidad y codigo postal', 'telefono', 'correo electronico',
-      'fecha de alta', 'grupo de clientes'
-    ];
+    return ['codigo_cliente', 'nombre_completo', 'fecha_nacimiento', 'direccion', 'localidad_cp', 'telefono', 'email', 'fecha_alta', 'grupo_clientes'];
   }
 
   getValue(row: UploadedRow | undefined, key: keyof UploadedRow): string {
@@ -60,4 +56,3 @@ export class DataTableComponent {
     return value !== undefined ? String(value) : '-';
   }
 }
-

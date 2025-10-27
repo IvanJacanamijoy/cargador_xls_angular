@@ -1,42 +1,36 @@
-<div *ngIf="file" class="p-6 bg-white rounded shadow-md">
+<div *ngIf="file" class="p-6">
   <h2 class="text-2xl font-semibold mb-4">📄 Vista previa del archivo Excel</h2>
 
   <div *ngIf="sheets.length > 0" class="mt-4">
     <h2 class="text-xl font-semibold mb-2">Hojas del archivo Excel</h2>
-    <div *ngFor="let sheet of sheets" class="mb-2">
-      <label class="inline-flex items-center">
-        <input type="checkbox"
-        [disabled]="!sheet.isValid"
-        (change)="toggleSheetSelection(sheet.name)"
-        [checked]="selectedSheets.has(sheet.name)"
-               class="form-checkbox h-5 w-5 text-blue-600">
-        <span class="ml-2">{{ sheet.name }}
-          <span *ngIf="sheet.isValid" class="text-green-500">(Válida)</span>
-          <span *ngIf="!sheet.isValid" class="text-red-500">(Inválida)</span>
-        </span>
-    </label>
-      <div *ngIf="!sheet.isValid && sheet.missing_columns.length > 0" class="text-sm text-red-500 ml-7">
-        Columnas faltantes: {{ sheet.missing_columns.join(', ') }}
+    <div class="flex gap-5">
+      <div *ngFor="let sheet of sheets" class="mb-2">
+        <label class="inline-flex items-center">
+          <input type="checkbox" [disabled]="!sheet.isValid" (change)="toggleSheetSelection(sheet.name)"
+            [checked]="selectedSheets.has(sheet.name)" class="form-checkbox h-5 w-5 text-blue-600">
+          <span class="ml-2">{{ sheet.name }}
+            <span *ngIf="sheet.isValid" class="text-green-500">(Válida)</span>
+            <span *ngIf="!sheet.isValid" class="text-red-500">(Inválida)</span>
+          </span>
+        </label>
+        <div *ngIf="!sheet.isValid && sheet.missing_columns.length > 0" class="text-sm text-red-500 ml-7">
+          Columnas faltantes: {{ sheet.missing_columns.join(', ') }}
+        </div>
+      </div>
     </div>
-    </div>
-  <button
-    (click)="confirmSelection()"
-    [disabled]="selectedSheets.size === 0"
-      class="mt-4 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed">
+    <button (click)="confirmSelection()" [disabled]="selectedSheets.size === 0"
+      class="my-4 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed">
       Confirmar selección
-  </button>
-</div>
+    </button>
+  </div>
 
   <div *ngFor="let sheet of sheets" class="mb-6 border-b pb-4">
     <div class="flex items-center justify-between mb-2">
       <h3 class="text-lg font-medium">{{ sheet.name }}</h3>
-      <span
-        class="px-2 py-1 text-sm rounded-full"
-        [ngClass]="{
+      <span class="px-2 py-1 text-sm rounded-full" [ngClass]="{
           'bg-green-100 text-green-700': sheet.isValid,
           'bg-red-100 text-red-700': !sheet.isValid
-        }"
-      >
+        }">
         {{ sheet.isValid ? '✅ Válido' : '❌ Inválido' }}
       </span>
     </div>
@@ -61,4 +55,3 @@
     </p>
   </div>
 </div>
-
