@@ -38,7 +38,7 @@ deactivate () {
 # unset irrelevant variables
 deactivate nondestructive
 
-VIRTUAL_ENV=/home/ivan/Proyectos/6_cargadorxls_angular/backend/.venv
+VIRTUAL_ENV=/home/ivan/proyectos/6_cargadorxls_angular/backend/.venv
 export VIRTUAL_ENV
 
 _OLD_VIRTUAL_PATH="$PATH"

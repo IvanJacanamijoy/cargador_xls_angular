@@ -1,12 +1,10 @@
-<div *ngIf="file" class="p-6">
-  <h2 class="text-2xl font-semibold mb-4">📄 Vista previa del archivo Excel</h2>
-
+<div *ngIf="file && !isHidden" class="p-6 border-t-2">
   <div *ngIf="sheets.length > 0" class="mt-4">
     <h2 class="text-xl font-semibold mb-2">Hojas del archivo Excel</h2>
     <div class="flex gap-5">
       <div *ngFor="let sheet of sheets" class="mb-2">
         <label class="inline-flex items-center">
-          <input type="checkbox" [disabled]="!sheet.isValid" (change)="toggleSheetSelection(sheet.name)"
+          <input type="checkbox" [disabled]="!sheet.isValid || isConfirmed" (change)="toggleSheetSelection(sheet.name)"
             [checked]="selectedSheets.has(sheet.name)" class="form-checkbox h-5 w-5 text-blue-600">
           <span class="ml-2">{{ sheet.name }}
             <span *ngIf="sheet.isValid" class="text-green-500">(Válida)</span>
@@ -18,40 +16,69 @@
         </div>
       </div>
     </div>
-    <button (click)="confirmSelection()" [disabled]="selectedSheets.size === 0"
+    <button (click)="confirmSelection()" [disabled]="selectedSheets.size === 0 || isConfirmed"
       class="my-4 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed">
       Confirmar selección
     </button>
   </div>
 
-  <div *ngFor="let sheet of sheets" class="mb-6 border-b pb-4">
+  <div *ngIf="isConfirmed" class="mt-4 p-4 bg-green-100 text-green-700 rounded">
+    Selección confirmada. El componente se ocultará en breve.
+  </div>
+
+  <div *ngFor="let sheet of sheets; let sheetIndex = index" class="mb-6 border-b pb-4">
     <div class="flex items-center justify-between mb-2">
       <h3 class="text-lg font-medium">{{ sheet.name }}</h3>
       <span class="px-2 py-1 text-sm rounded-full" [ngClass]="{
           'bg-green-100 text-green-700': sheet.isValid,
           'bg-red-100 text-red-700': !sheet.isValid
         }">
-        {{ sheet.isValid ? '✅ Válido' : '❌ Inválido' }}
+        {{ sheet.isValid ? 'Válido' : 'Inválido' }}
       </span>
     </div>
 
-    <div *ngIf="sheet.data.length > 0" class="overflow-auto">
-      <table class="table-auto w-full text-sm border border-gray-300 mb-2">
-        <thead class="bg-gray-100">
+
+    <div *ngIf="sheet.data.length > 1" class="overflow-x-auto">
+      <table class="table-auto w-full text-sm border-collapse mb-2">
+        <thead class="bg-gray-50">
           <tr>
-            <th *ngFor="let header of sheet.columns" class="px-2 py-1 border">{{ header }}</th>
+
+            <th *ngFor="let header of sheet.data[0]" class="px-3 py-2 text-left font-medium text-gray-600">{{ header }}</th>
+            <th class="px-3 py-2 text-left font-medium text-gray-600">Acciones</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let row of sheet.data.slice(1, 6)">
-            <td *ngFor="let cell of row" class="px-2 py-1 border">{{ cell }}</td>
+
+          <tr *ngFor="let row of sheet.data.slice(1); let rowIndex = index" class="border-b border-gray-200 hover:bg-gray-50">
+            <td *ngFor="let cell of row; let cellIndex = index" class="px-3 py-2">
+              <ng-container *ngIf="editingCell === sheetIndex + '-' + rowIndex + '-' + cellIndex; else displayCell">
+                <input [value]="cell"
+
+
+                       (blur)="finishEdit(sheet, rowIndex + 1, cellIndex, $event)"
+                       (keyup.enter)="finishEdit(sheet, rowIndex + 1, cellIndex, $event)"
+                       class="w-full border-b border-gray-300 focus:border-blue-500 focus:outline-none"
+                       autofocus>
+              </ng-container>
+              <ng-template #displayCell>
+
+                <span (click)="startEdit(sheetIndex, rowIndex + 1, cellIndex)" class="cursor-pointer hover:bg-gray-100 p-1 rounded">
+                  {{ cell }}
+                </span>
+              </ng-template>
+            </td>
+            <td class="px-3 py-2">
+
+              <button (click)="deleteRow(sheet, rowIndex + 1)" class="text-red-600 hover:text-red-800">Eliminar</button>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <p *ngIf="!sheet.isValid" class="text-red-600 text-sm italic">
+    <p *ngIf="!sheet.isValid" class="text-red-600 text-sm italic mt-2">
       Esta hoja no cumple con la estructura requerida y no puede ser seleccionada.
     </p>
   </div>
 </div>
+

@@ -1,18 +1,19 @@
 from pydantic import Field
 from pydantic_settings import BaseSettings
+
 from functools import lru_cache
 
 class Settings(BaseSettings):
     # Base
-    APP_NAME: str = "Bulk Upload API"
+    APP_NAME: str
     DEBUG: bool = False
 
-    # Database
-    DATABASE_HOST: str = "localhost"
-    DATABASE_PORT: int = 3306
-    DATABASE_USER: str = "root"
-    DATABASE_PASSWORD: str = "password"
-    DATABASE_NAME: str = "bulk_upload_db"
+    # Database (obligatorias, sin valores por defecto inseguros)
+    DATABASE_HOST: str
+    DATABASE_PORT: int
+    DATABASE_USER: str
+    DATABASE_PASSWORD: str
+    DATABASE_NAME: str
 
     # Server
     SERVER_HOST: str = "0.0.0.0"
@@ -20,7 +21,7 @@ class Settings(BaseSettings):
 
     # Upload
     MAX_FILE_SIZE: int = 50 * 1024 * 1024  # 50MB
-    CHUNK_SIZE: int = 500  # Registros por lote
+    CHUNK_SIZE: int = 500
 
     # Frontend API
     VITE_API_URL: str = Field(..., alias="VITE_API_URL")
